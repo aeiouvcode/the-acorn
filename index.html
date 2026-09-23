@@ -373,17 +373,17 @@ function drawSeasons(t){
   ctx.lineWidth=6+gk*14;
   ctx.beginPath(); ctx.moveTo(tx,ty); ctx.quadraticCurveTo(tx-10,ty-th*0.5,tx+6,ty-th); ctx.stroke();
   const leafCol=mixc('#6da854',mixc(sea[seg],'#8a5a2e',seg==2?0.55:0.15),f);
-  const nb=Math.floor(3+gk*9);
+  const nb=Math.floor(4+gk*10);
   for(let i=0;i<nb;i++){
-    const a=-Math.PI/2+(i-nb/2)*0.42, rr3=mulberry32(92+i);
-    const bx=tx+6+Math.cos(a)*th*0.5*(0.6+rr3()*0.5), by=ty-th+Math.sin(a)*th*0.34;
-    if(gk>0.25) blobFill(bx,by,(20+rr3()*22)*gk,(14+rr3()*14)*gk,0.3,93+i,seg==3?'#c9d4de':leafCol,0.95);
+    const a=-Math.PI/2+(i-nb/2)*0.38, rr3=mulberry32(92+i);
+    const bx=tx+6+Math.cos(a)*th*0.44*(0.55+rr3()*0.5), by=ty-th+Math.sin(a)*th*0.3;
+    if(gk>0.25) blobFill(bx,by,(26+rr3()*26)*gk,(18+rr3()*16)*gk,0.3,93+i,seg==3?'#c9d4de':leafCol,0.95);
     if(seg==2&&gk>0.5&&f>0.3){ // autumn leaves fall
       const fl=(f-0.3)*3;
       blobFill(bx+fl*30,by+fl*fl*60,7,5,0.3,120+i,'#c9803c',0.9*(1-f*0.5));
     }
   }
-  if(t>1.0) tape('Seasons did the slow work.', 640, 400, 95, clamp01((t-1.0)/0.7), 1);
+  if(t>1.0) tape('Seasons did the slow work.', 640, 290, 95, clamp01((t-1.0)/0.7), 1);
 }
 function drawOak(t){
   sky('#f6ddba','#eec9a0');
@@ -417,7 +417,7 @@ function drawOak(t){
     armL:0.5, armR:-0.75, elbR:-0.3, lean:0.14, head:1});
   if(!walking){ ctx.strokeStyle='#5a4630'; ctx.lineWidth=4;
     ctx.beginPath(); ctx.moveTo(gx+34,500); ctx.lineTo(gx+40,562); ctx.stroke(); }
-  if(t>2.4) tape('Patience is a kind of weather.', 640, 470, 111, clamp01((t-2.4)/0.8), 1);
+  if(t>2.4) tape('Patience is a kind of weather.', 330, 420, 111, clamp01((t-2.4)/0.8), 0.95);
   if(t>5.4){
     ctx.save(); ctx.globalAlpha=clamp01((t-5.4)/1.0);
     cutLetter('T',470,300,0.9,131); cutLetter('H',530,300,0.9,132); cutLetter('E',590,300,0.9,133);
@@ -458,7 +458,7 @@ document.getElementById('exp').addEventListener('click',()=>{
   const vs=cv.captureStream(60);
   exportStream=vs;
   let tracks=[vs.getVideoTracks()[0]];
-  if(AC){ const ds=AC.createMediaStreamDestination(); master.connect(ds); tracks.push(ds.getAudioTracks()[0]); }
+  if(AC){ const ds=AC.createMediaStreamDestination(); master.connect(ds); tracks.push(ds.stream.getAudioTracks()[0]); }
   const ms=new MediaStream(tracks);
   const mime=['video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
   rec=new MediaRecorder(ms,{mimeType:mime,videoBitsPerSecond:8000000});
@@ -471,10 +471,13 @@ document.getElementById('exp').addEventListener('click',()=>{
     a.download='the-acorn.'+(mime.includes('mp4')?'mp4':'webm');
     a.click();
     document.getElementById('msg').textContent='saved '+a.download+' ('+(blob.size/1048576).toFixed(1)+' MB)';
+    window.__psDone=a.download+' bytes='+blob.size;
+    blob.slice(0,16).arrayBuffer().then(b=>{ window.__psHead=Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join(''); });
     rec=null;
     console.log('[PS] exported', a.download, blob.size);
   };
-  rec.start(250);
+  try{ rec.start(250); }catch(err){ console.log('[PS] recstart-fail', err.message); rec=null; return; }
+  window.__psRec=mime;
   document.getElementById('msg').textContent='filming...';
   console.log('[PS] recording', mime);
   setTimeout(()=>{ if(rec){ rec.stop(); } }, (DUR+0.6)*1000);
